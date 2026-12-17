@@ -2,9 +2,11 @@
 
 
 
+import 'package:ai_202408b1_ecommerce/controllers/auth_controller.dart';
 import 'package:ai_202408b1_ecommerce/screens/authentication/signup_screen.dart';
 import 'package:ai_202408b1_ecommerce/utils/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,11 +16,14 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  bool isVisible= true;
+
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passController = TextEditingController();
   final GlobalKey<FormState> _key= GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
+    AuthController authController = Provider.of<AuthController>(context);
     return Scaffold(
       body:Container(
         height: double.infinity,
@@ -43,6 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
+                  controller: emailController,
                   validator: (value){
                     if(value!.isEmpty){
                       return "Email Can't Be Empty";
@@ -60,7 +66,8 @@ class _LoginScreenState extends State<LoginScreen> {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
-                  obscureText: true,
+                  controller: passController,
+                  obscureText: isVisible,
                   validator: (value){
                     if(value!.isEmpty){
                       return "Pasword Can't Be Empty";
@@ -69,7 +76,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                   decoration: InputDecoration(
                       prefixIcon: Icon(Icons.password),
-                      suffixIcon: Icon(Icons.visibility),
+                      suffixIcon: IconButton(onPressed: (){
+                        setState(() {
+                          isVisible = !isVisible;
+                        });
+                      },icon: isVisible?Icon(Icons.visibility):Icon(Icons.visibility_off)),
                       hintText: "Password",
                       border: OutlineInputBorder(),
                       focusedBorder: OutlineInputBorder()
@@ -86,8 +97,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: Size(200, 50)
                   ),
-                  onPressed: (){
-                    if(_key.currentState!.validate()){}
+                  onPressed: ()async{
+                    if(_key.currentState!.validate()){
+                    String result=  await authController.loginUser(emailController.text, passController.text, context);
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result)));
+
+                    }
                   }, child: Text("Login")),
               Row(
                 mainAxisAlignment: .center,
